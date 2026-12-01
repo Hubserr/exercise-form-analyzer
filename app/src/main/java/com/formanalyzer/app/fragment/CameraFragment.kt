@@ -75,7 +75,7 @@ class CameraFragment : Fragment(), PoseLandmarkerHelper.LandmarkerListener {
     companion object {
         private const val TAG = "Pose Landmarker"
         private const val ENABLE_JITTER_LOG = false
-        private const val ENABLE_REP_LOG = true
+        private const val ENABLE_REP_LOG = false
         private const val REP_LOG_TAG ="RepLog"
     }
 
