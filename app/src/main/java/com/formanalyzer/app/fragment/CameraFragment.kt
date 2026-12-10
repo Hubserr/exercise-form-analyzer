@@ -51,6 +51,8 @@ import com.formanalyzer.app.squat.BodyPart
 import com.formanalyzer.app.squat.ErrorFeedbackTracker
 import com.formanalyzer.app.squat.FramingChecker
 import com.formanalyzer.app.squat.FramingStatus
+import com.formanalyzer.app.squat.PoseLandmarkIndex
+import com.formanalyzer.app.squat.PoseLandmarkPoint
 import com.formanalyzer.app.squat.SessionRecorder
 import com.formanalyzer.app.squat.SquatAnalysisState
 import com.formanalyzer.app.squat.SquatAnalyzer
@@ -61,6 +63,12 @@ import com.formanalyzer.app.estimation.toPoseLandmarkPoint
 import com.formanalyzer.app.voice.VoiceFeedbackManager
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import kotlinx.coroutines.launch
+import java.io.BufferedWriter
+import java.io.File
+import java.io.FileWriter
+import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -77,6 +85,8 @@ class CameraFragment : Fragment(), PoseLandmarkerHelper.LandmarkerListener {
         private const val ENABLE_JITTER_LOG = false
         private const val ENABLE_REP_LOG = false
         private const val REP_LOG_TAG ="RepLog"
+        private const val ENABLE_FRAME_LOG = false
+        private val FRAME_LOG_LANDMARKS = intArrayOf(11, 12, 23, 24, 25, 26, 27, 28)
     }
 
     private data class SquatUiState(
@@ -126,6 +136,9 @@ class CameraFragment : Fragment(), PoseLandmarkerHelper.LandmarkerListener {
     /** Diagnostics: processing times of frames since the last rep, used only on the analysis thread */
     private val procTimesMs = mutableListOf<Long>()
     private val jitterLogger = if(ENABLE_JITTER_LOG) JitterLogger() else null
+    private val frameLogLock = Any()
+    private var frameLogWriter: BufferedWriter? = null
+    private val frameLogLine = StringBuilder(512)
 
     /** Blocking ML operations are performed using this executor */
     private lateinit var backgroundExecutor: ExecutorService
@@ -165,6 +178,7 @@ class CameraFragment : Fragment(), PoseLandmarkerHelper.LandmarkerListener {
     }
 
     override fun onDestroyView() {
+        closeFrameLog()
         _fragmentCameraBinding = null
         voiceFeedback?.shutdown()
         voiceFeedback=null
@@ -505,6 +519,7 @@ class CameraFragment : Fragment(), PoseLandmarkerHelper.LandmarkerListener {
             framingChecker.reset()
             procTimesMs.clear()
             analyzedGeneration = generation
+            if (ENABLE_FRAME_LOG) openFrameLog()
         }
         val landmarks = resultBundle.results.firstOrNull()
             ?.landmarks()
@@ -517,6 +532,7 @@ class CameraFragment : Fragment(), PoseLandmarkerHelper.LandmarkerListener {
 
         val framing = framingChecker.update(landmarks)
         val analysis = if (framing.isReady) {
+            if (ENABLE_FRAME_LOG) logFrame(landmarks, timestampMs, aspectRatio)
             squatAnalyzer.processFrame(
                 rawLandmarks = landmarks,
                 timestampMs = timestampMs,
@@ -540,6 +556,66 @@ class CameraFragment : Fragment(), PoseLandmarkerHelper.LandmarkerListener {
 
     }
 
+    private fun openFrameLog() {
+        synchronized(frameLogLock) {
+            closeFrameLogLocked()
+            val dir = context?.getExternalFilesDir("frames") ?: return
+            val name = "frames_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + ".csv"
+            try {
+                val writer = BufferedWriter(FileWriter(File(dir, name)))
+                val header = StringBuilder("timestampMs,aspectRatio")
+                for (index in FRAME_LOG_LANDMARKS) {
+                    header.append(",x").append(index).append(",y").append(index).append(",v").append(index)
+                }
+                writer.write(header.toString())
+                writer.newLine()
+                frameLogWriter = writer
+            } catch (e: IOException) {
+                Log.e(TAG, "Failed to open the frame log", e)
+            }
+        }
+    }
+
+    private fun logFrame(landmarks: List<PoseLandmarkPoint>, timestampMs: Long, aspectRatio: Double) {
+        synchronized(frameLogLock) {
+            val writer = frameLogWriter ?: return
+            val line = frameLogLine
+            line.setLength(0)
+            line.append(timestampMs).append(',').append(aspectRatio)
+            val detected = landmarks.size > PoseLandmarkIndex.RIGHT_ANKLE
+            for (index in FRAME_LOG_LANDMARKS) {
+                if (detected) {
+                    val point = landmarks[index]
+                    line.append(',').append(point.x).append(',').append(point.y).append(',').append(point.visibility)
+                } else {
+                    line.append(",,,")
+                }
+            }
+            try {
+                writer.append(line)
+                writer.newLine()
+            } catch (e: IOException) {
+                Log.e(TAG, "Failed to write the frame log", e)
+                closeFrameLogLocked()
+            }
+        }
+    }
+
+    private fun closeFrameLog() {
+        synchronized(frameLogLock) { closeFrameLogLocked() }
+    }
+
+    private fun closeFrameLogLocked() {
+        val writer = frameLogWriter ?: return
+        frameLogWriter = null
+        try {
+            writer.flush()
+            writer.close()
+        } catch (e: IOException) {
+            Log.e(TAG, "Failed to close the frame log", e)
+        }
+    }
+
     /** REP = counted rep, SKIP = rep ignored by the minimum interval between reps.
      * Fields after the error list: max trunk velocity over the whole rep (without the knee angle
      * limit), number of frames, median and max frame processing time [ms], rep duration [ms]. */
@@ -547,14 +623,16 @@ class CameraFragment : Fragment(), PoseLandmarkerHelper.LandmarkerListener {
         Log.d(
             REP_LOG_TAG,
             String.format(
-                Locale.US, "%s,%d,%d,%s,%.2f,%.2f,%.2f,%s,%.2f,%d,%d,%d,%d",
+                Locale.US, "%s,%d,%d,%s,%.2f,%.2f,%.2f,%s,%.2f,%d,%d,%d,%d,%.2f,%.2f,%.2f,%.4f,%.4f",
                 prefix, System.currentTimeMillis(), rep.repNumber, viewMode.name,
                 rep.minKneeAngleDeg, rep.maxTrunkLeanVelocityDegPerSec,
                 rep.maxKneeValgusDeviationDeg,
                 rep.errors.joinToString("|") { it.name },
                 rep.maxTrunkLeanVelocityFullRepDegPerSec,
                 proc?.frames ?: 0, proc?.medianMs ?: 0L, proc?.maxMs ?: 0L,
-                rep.durationMs
+                rep.durationMs,
+                rep.valgusDevLeftDeg, rep.valgusDevRightDeg, rep.valgusDevChosenDeg,
+                rep.medialShiftLeft, rep.medialShiftRight
             )
         )
     }
@@ -719,6 +797,7 @@ class CameraFragment : Fragment(), PoseLandmarkerHelper.LandmarkerListener {
 
     /** Makes the analysis start a new set (from the next analyzed frame). */
     private fun startNewSet() {
+        if (ENABLE_FRAME_LOG) closeFrameLog()
         sessionGeneration++
         errorFeedbackTracker.reset()
         _fragmentCameraBinding?.lastRepText?.text = ""

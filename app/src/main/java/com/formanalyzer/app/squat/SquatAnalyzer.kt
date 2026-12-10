@@ -43,6 +43,10 @@ class SquatAnalyzer(
 
     private var minKneeAngleInRep = Double.MAX_VALUE
     private var maxKneeValgusDeviationDegInRep = 0.0
+    private var maxValgusDevLeftInRep = 0.0
+    private var maxValgusDevRightInRep = 0.0
+    private var maxMedialShiftLeftInRep = 0.0
+    private var maxMedialShiftRightInRep = 0.0
 
     private var maxTrunkLeanVelocityInRep = 0.0
     private var maxTrunkLeanVelocityFullRepInRep = 0.0
@@ -71,6 +75,10 @@ class SquatAnalyzer(
     fun clearRepAccumulators(){
         minKneeAngleInRep = Double.MAX_VALUE
         maxKneeValgusDeviationDegInRep =0.0
+        maxValgusDevLeftInRep = 0.0
+        maxValgusDevRightInRep = 0.0
+        maxMedialShiftLeftInRep = 0.0
+        maxMedialShiftRightInRep = 0.0
         maxTrunkLeanVelocityInRep =0.0
         maxTrunkLeanVelocityFullRepInRep =0.0
         errorsInRep.clear()
@@ -150,6 +158,7 @@ class SquatAnalyzer(
             minKneeAngleInRep = minOf(minKneeAngleInRep,kneeAngle)
                 if(mode== SquatViewMode.FRONT){
                     trackKneeValgus(side, kneeAngle, kneeOffsetRatio)
+                    trackKneeValgusPerLeg(landmarks, aspectRatio, hipWidth)
                 }
                 if(kneeAngle>minKneeAngleInRep+config.bottomHysteresisDeg){
                     phase = SquatPhase.ASCENDING
@@ -173,9 +182,14 @@ class SquatAnalyzer(
                 minKneeAngleDeg = minKneeAngleInRep,
                 maxTrunkLeanVelocityDegPerSec = maxTrunkLeanVelocityInRep,
                 errors = errorsInRep.toSet(),
-                maxKneeValgusDeviationDeg = maxKneeValgusDeviationDegInRep,
+                maxKneeValgusDeviationDeg = valgusDeviationForDecision(),
                 maxTrunkLeanVelocityFullRepDegPerSec = maxTrunkLeanVelocityFullRepInRep,
-                durationMs = timestampMs - (repStartTimestampMs ?: timestampMs)
+                durationMs = timestampMs - (repStartTimestampMs ?: timestampMs),
+                valgusDevLeftDeg = maxValgusDevLeftInRep,
+                valgusDevRightDeg = maxValgusDevRightInRep,
+                valgusDevChosenDeg = maxKneeValgusDeviationDegInRep,
+                medialShiftLeft = maxMedialShiftLeftInRep,
+                medialShiftRight = maxMedialShiftRightInRep
             )
             val lastRepMs = lastCountedRepTimestampMs
             if(lastRepMs != null && timestampMs - lastRepMs < config.minRepIntervalMs){
@@ -250,12 +264,39 @@ class SquatAnalyzer(
 
     }
 
+    private fun trackKneeValgusPerLeg(landmarks: List<PoseLandmarkPoint>, aspectRatio: Double, hipWidth: Double){
+        for(side in listOf(leftSide, rightSide)){
+            if(visibilityOf(landmarks, side) < config.minVisibility) continue
+            val angle = JointAngleCalculator.angleAt(
+                landmarks[side.hip], landmarks[side.knee], landmarks[side.ankle], aspectRatio
+            ) ?: continue
+            val offset = JointAngleCalculator.kneeCenterlineOffset(
+                landmarks[side.knee], landmarks[side.hip], landmarks[otherSide(side).hip], aspectRatio
+            )
+            val baseline = standingBaselines[side] ?: DEFAULT_BASELINE
+            if(offset >= baseline.kneeOffsetRatio) continue
+            val deviation = baseline.kneeAngleDeg - angle
+            val medialShift = (baseline.kneeOffsetRatio - offset) / hipWidth
+            if(side == leftSide){
+                maxValgusDevLeftInRep = maxOf(maxValgusDevLeftInRep, deviation)
+                maxMedialShiftLeftInRep = maxOf(maxMedialShiftLeftInRep, medialShift)
+            }else{
+                maxValgusDevRightInRep = maxOf(maxValgusDevRightInRep, deviation)
+                maxMedialShiftRightInRep = maxOf(maxMedialShiftRightInRep, medialShift)
+            }
+        }
+    }
+
+    private fun valgusDeviationForDecision(): Double =
+        if(config.valgusBothLegs) maxOf(maxValgusDevLeftInRep, maxValgusDevRightInRep)
+        else maxKneeValgusDeviationDegInRep
+
     private fun evaluateBottom(mode: SquatViewMode): Set<SquatErrorType>{
         val errors = mutableSetOf<SquatErrorType>()
         if(mode== SquatViewMode.SIDE&&minKneeAngleInRep>config.insufficientDepthKneeAngleDeg){
             errors+= SquatErrorType.INSUFFICIENT_DEPTH
         }
-        if(mode== SquatViewMode.FRONT&&maxKneeValgusDeviationDegInRep>=config.kneeValgusDeviationDeg){
+        if(mode== SquatViewMode.FRONT&&valgusDeviationForDecision()>=config.kneeValgusDeviationDeg){
             errors+= SquatErrorType.KNEE_VALGUS
         }
 

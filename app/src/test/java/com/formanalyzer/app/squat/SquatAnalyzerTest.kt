@@ -383,6 +383,62 @@ class SquatAnalyzerTest {
         assertEquals(SquatPhase.DESCENDING, state.phase)
     }
 
+    private fun repWithLegShifts(analyzerConfig: SquatAnalyzerConfig, leftShifts: DoubleArray, rightShifts: DoubleArray): RepAnalysis {
+        val analyzer = SquatAnalyzer(SquatViewMode.FRONT, analyzerConfig)
+        val states = leftShifts.zip(rightShifts).map { (left, right) ->
+            analyzer.step(frontPoseLegs(left, right, leftVisibility = 0.9, rightVisibility = 0.8))
+        }
+        return states.last().lastCompletedRep!!
+    }
+
+    private val bendOutwards = doubleArrayOf(0.0, -shiftFor(140.0), -shiftFor(130.0), 0.0)
+    private val bendInwards = doubleArrayOf(0.0, shiftFor(140.0), shiftFor(130.0), 0.0)
+    private val straight = doubleArrayOf(0.0, 0.0, 0.0, 0.0)
+
+    @Test
+    fun `valgus on the other leg is detected only when both legs are checked`() {
+        val both = repWithLegShifts(config, bendOutwards, bendInwards)
+        val oneLeg = repWithLegShifts(config.copy(valgusBothLegs = false), bendOutwards, bendInwards)
+
+        assertTrue(SquatErrorType.KNEE_VALGUS in both.errors)
+        assertFalse(SquatErrorType.KNEE_VALGUS in oneLeg.errors)
+        assertEquals(50.0, both.maxKneeValgusDeviationDeg, 0.1)
+        assertEquals(0.0, oneLeg.maxKneeValgusDeviationDeg, 1e-9)
+    }
+
+    @Test
+    fun `valgus on the chosen leg is detected in both variants`() {
+        val both = repWithLegShifts(config, bendInwards, straight)
+        val oneLeg = repWithLegShifts(config.copy(valgusBothLegs = false), bendInwards, straight)
+
+        assertTrue(SquatErrorType.KNEE_VALGUS in both.errors)
+        assertTrue(SquatErrorType.KNEE_VALGUS in oneLeg.errors)
+    }
+
+    @Test
+    fun `rep reports valgus deviation of each leg and of the chosen leg`() {
+        val otherLeg = repWithLegShifts(config, bendOutwards, bendInwards)
+        assertEquals(0.0, otherLeg.valgusDevLeftDeg, 1e-9)
+        assertEquals(50.0, otherLeg.valgusDevRightDeg, 0.1)
+        assertEquals(0.0, otherLeg.valgusDevChosenDeg, 1e-9)
+
+        val chosenLeg = repWithLegShifts(config, bendInwards, straight)
+        assertEquals(50.0, chosenLeg.valgusDevLeftDeg, 0.1)
+        assertEquals(0.0, chosenLeg.valgusDevRightDeg, 1e-9)
+        assertEquals(50.0, chosenLeg.valgusDevChosenDeg, 0.1)
+    }
+
+    @Test
+    fun `medial shift is positive for knees moving in and zero for knees moving out`() {
+        val inwards = repWithLegShifts(config, bendInwards, bendInwards)
+        val outwards = repWithLegShifts(config, bendOutwards, bendOutwards)
+
+        assertEquals(shiftFor(130.0) / 0.1, inwards.medialShiftLeft, 1e-6)
+        assertEquals(shiftFor(130.0) / 0.1, inwards.medialShiftRight, 1e-6)
+        assertEquals(0.0, outwards.medialShiftLeft, 1e-9)
+        assertEquals(0.0, outwards.medialShiftRight, 1e-9)
+    }
+
     // ---- Minimum interval between reps ----
 
     @Test

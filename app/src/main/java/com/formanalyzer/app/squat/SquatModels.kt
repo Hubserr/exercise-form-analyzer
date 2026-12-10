@@ -25,7 +25,12 @@ data class RepAnalysis(
     /** Diagnostics only: trunk lean velocity over the whole rep, without the knee angle limit */
     val maxTrunkLeanVelocityFullRepDegPerSec: Double = 0.0,
     /** Diagnostics only: time from the start of the descent to the end of the rep */
-    val durationMs: Long = 0L
+    val durationMs: Long = 0L,
+    val valgusDevLeftDeg: Double = 0.0,
+    val valgusDevRightDeg: Double = 0.0,
+    val valgusDevChosenDeg: Double = 0.0,
+    val medialShiftLeft: Double = 0.0,
+    val medialShiftRight: Double = 0.0
 ){
     val isCorrect: Boolean
         get() = errors.isEmpty()
@@ -57,7 +62,9 @@ data class SquatAnalyzerConfig(
     val minRepIntervalMs: Long = 1000L,
     val maxSkippedFramesInRep: Int = 15,
 
-    val smoothingAlpha: Double =0.5
+    val smoothingAlpha: Double =0.5,
+
+    val valgusBothLegs: Boolean = true
 
 
 ){
