@@ -64,7 +64,14 @@ data class SquatAnalyzerConfig(
 
     val smoothingAlpha: Double =0.5,
 
-    val valgusBothLegs: Boolean = true
+    val valgusBothLegs: Boolean = true,
+
+    val frontUseBothLegs: Boolean = true,
+
+    val frontCountByHipDrop: Boolean = true,
+    val frontDescendDrop: Double = 0.15,
+    val frontBottomHysteresisDrop: Double = 0.05,
+    val frontStandingDrop: Double = 0.05
 
 
 ){

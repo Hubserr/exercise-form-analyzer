@@ -32,7 +32,8 @@ class ReplayRunner {
         ),
         "interval_0" to SquatAnalyzerConfig(minRepIntervalMs = 0L),
         "interval_500" to SquatAnalyzerConfig(minRepIntervalMs = 500L),
-        "valgus_one_leg" to SquatAnalyzerConfig(valgusBothLegs = false)
+        "valgus_one_leg" to SquatAnalyzerConfig(valgusBothLegs = false),
+        "front_angle_count" to SquatAnalyzerConfig(frontCountByHipDrop = false)
     )
 
     @Test

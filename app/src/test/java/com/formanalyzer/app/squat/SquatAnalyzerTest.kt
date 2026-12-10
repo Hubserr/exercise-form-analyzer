@@ -14,7 +14,7 @@ class SquatAnalyzerTest {
     // Smoothing disabled (alpha = 1), each fame shows exactly the given angle.
     // Synthetic frames are only 33 ms apart, so the minimum interval between reps is switched off
     // here and tested separately below.
-    private val config = SquatAnalyzerConfig(smoothingAlpha = 1.0, minRepIntervalMs = 0L)
+    private val config = SquatAnalyzerConfig(smoothingAlpha = 1.0, minRepIntervalMs = 0L, frontCountByHipDrop = false)
 
     private val frameMs =33L
     private var clockMs = 0L
@@ -337,6 +337,69 @@ class SquatAnalyzerTest {
         return points
     }
 
+    private fun frontSquatPose(hipDrop: Double, kneeAngleDeg: Double): List<PoseLandmarkPoint> {
+        val hipY = 0.5 + hipDrop
+        val ankleY = 0.9
+        val kneeY = (hipY + ankleY) / 2.0
+        val shift = (ankleY - hipY) / 2.0 * kotlin.math.tan(Math.toRadians((180.0 - kneeAngleDeg) / 2.0))
+        val points = MutableList(33) { PoseLandmarkPoint(0.5, 0.5, visibility = 0.9) }
+        points[PoseLandmarkIndex.LEFT_SHOULDER] = PoseLandmarkPoint(0.55, hipY - 0.3, visibility = 0.9)
+        points[PoseLandmarkIndex.RIGHT_SHOULDER] = PoseLandmarkPoint(0.45, hipY - 0.3, visibility = 0.9)
+        points[PoseLandmarkIndex.LEFT_HIP] = PoseLandmarkPoint(0.55, hipY, visibility = 0.9)
+        points[PoseLandmarkIndex.RIGHT_HIP] = PoseLandmarkPoint(0.45, hipY, visibility = 0.9)
+        points[PoseLandmarkIndex.LEFT_KNEE] = PoseLandmarkPoint(0.55 + shift, kneeY, visibility = 0.9)
+        points[PoseLandmarkIndex.RIGHT_KNEE] = PoseLandmarkPoint(0.45 - shift, kneeY, visibility = 0.9)
+        points[PoseLandmarkIndex.LEFT_ANKLE] = PoseLandmarkPoint(0.55, ankleY, visibility = 0.9)
+        points[PoseLandmarkIndex.RIGHT_ANKLE] = PoseLandmarkPoint(0.45, ankleY, visibility = 0.9)
+        return points
+    }
+
+    private val squatHipDrops = doubleArrayOf(0.0, 0.04, 0.08, 0.12, 0.15, 0.12, 0.08, 0.04, 0.0)
+    private val squatKneeAngles = doubleArrayOf(180.0, 165.0, 140.0, 115.0, 100.0, 115.0, 140.0, 165.0, 180.0)
+
+    private fun frontRepCount(countByHipDrop: Boolean, kneeAngles: DoubleArray): Int {
+        val analyzer = SquatAnalyzer(SquatViewMode.FRONT, config.copy(frontCountByHipDrop = countByHipDrop))
+        return squatHipDrops.zip(kneeAngles).map { (drop, angle) ->
+            analyzer.step(frontSquatPose(drop, angle))
+        }.last().repCount
+    }
+
+    @Test
+    fun `front squat with hip drop and nearly straight knees is counted only by hip drop`() {
+        val straightKnees = DoubleArray(squatHipDrops.size) { 170.0 }
+
+        assertEquals(1, frontRepCount(countByHipDrop = true, kneeAngles = straightKnees))
+        assertEquals(0, frontRepCount(countByHipDrop = false, kneeAngles = straightKnees))
+    }
+
+    @Test
+    fun `regular front squat is counted in both variants`() {
+        assertEquals(1, frontRepCount(countByHipDrop = true, kneeAngles = squatKneeAngles))
+        assertEquals(1, frontRepCount(countByHipDrop = false, kneeAngles = squatKneeAngles))
+    }
+
+    @Test
+    fun `front squat by hip drop keeps the minimum knee angle for the log`() {
+        val analyzer = SquatAnalyzer(SquatViewMode.FRONT, config.copy(frontCountByHipDrop = true))
+        val rep = squatHipDrops.zip(squatKneeAngles).map { (drop, angle) ->
+            analyzer.step(frontSquatPose(drop, angle))
+        }.last().lastCompletedRep!!
+
+        assertEquals(100.0, rep.minKneeAngleDeg, 0.1)
+    }
+
+    @Test
+    fun `side view is not affected by hip drop counting`() {
+        val withHipDrop = SquatAnalyzer(SquatViewMode.SIDE, config.copy(frontCountByHipDrop = true))
+        val withoutHipDrop = SquatAnalyzer(SquatViewMode.SIDE, config.copy(frontCountByHipDrop = false))
+        val a = withHipDrop.feed(170.0, 140.0, 85.0, 80.0, 90.0, 165.0).last()
+        val b = withoutHipDrop.feed(170.0, 140.0, 85.0, 80.0, 90.0, 165.0).last()
+
+        assertEquals(1, a.repCount)
+        assertEquals(b.repCount, a.repCount)
+        assertEquals(b.lastCompletedRep!!.minKneeAngleDeg, a.lastCompletedRep!!.minKneeAngleDeg, 1e-9)
+    }
+
     @Test
     fun `valgus reference comes from the upright frame, not from the last frame before descent`() {
         val analyzer = SquatAnalyzer(SquatViewMode.FRONT, config)
@@ -354,7 +417,7 @@ class SquatAnalyzerTest {
 
     @Test
     fun `leg chosen at the start of the descent is kept until the rep ends`() {
-        val analyzer = SquatAnalyzer(SquatViewMode.FRONT, config)
+        val analyzer = SquatAnalyzer(SquatViewMode.FRONT, config.copy(frontUseBothLegs = false))
         val states = listOf(
             // standing, left leg better visible
             frontPoseLegs(0.0, 0.0, leftVisibility = 0.9, rightVisibility = 0.8),
@@ -374,13 +437,35 @@ class SquatAnalyzerTest {
 
     @Test
     fun `frame is skipped when the chosen leg is not visible during the rep`() {
-        val analyzer = SquatAnalyzer(SquatViewMode.FRONT, config)
+        val analyzer = SquatAnalyzer(SquatViewMode.FRONT, config.copy(frontUseBothLegs = false))
         analyzer.step(frontPoseLegs(0.0, 0.0, leftVisibility = 0.9, rightVisibility = 0.8))
         analyzer.step(frontPoseLegs(shiftFor(140.0), 0.0, leftVisibility = 0.9, rightVisibility = 0.8))
         val state = analyzer.step(frontPoseLegs(shiftFor(130.0), 0.0, leftVisibility = 0.1, rightVisibility = 0.95))
 
         assertFalse(state.personDetected)
         assertEquals(SquatPhase.DESCENDING, state.phase)
+    }
+
+    @Test
+    fun `front view with both legs uses the other leg when the chosen one is hidden`() {
+        val analyzer = SquatAnalyzer(SquatViewMode.FRONT, config)
+        analyzer.step(frontPoseLegs(0.0, 0.0, leftVisibility = 0.9, rightVisibility = 0.8))
+        analyzer.step(frontPoseLegs(shiftFor(140.0), 0.0, leftVisibility = 0.9, rightVisibility = 0.8))
+        val state = analyzer.step(frontPoseLegs(shiftFor(130.0), shiftFor(135.0), leftVisibility = 0.1, rightVisibility = 0.95))
+
+        assertTrue(state.personDetected)
+        assertEquals(SquatPhase.DESCENDING, state.phase)
+        assertEquals(135.0, state.currentKneeAngleDeg!!, 0.1)
+    }
+
+    @Test
+    fun `front view with both legs uses the smaller knee angle`() {
+        val analyzer = SquatAnalyzer(SquatViewMode.FRONT, config)
+        analyzer.step(frontPoseLegs(0.0, 0.0, leftVisibility = 0.9, rightVisibility = 0.8))
+        val state = analyzer.step(frontPoseLegs(shiftFor(140.0), -shiftFor(120.0), leftVisibility = 0.9, rightVisibility = 0.8))
+
+        assertEquals(SquatPhase.DESCENDING, state.phase)
+        assertEquals(120.0, state.currentKneeAngleDeg!!, 0.1)
     }
 
     private fun repWithLegShifts(analyzerConfig: SquatAnalyzerConfig, leftShifts: DoubleArray, rightShifts: DoubleArray): RepAnalysis {
@@ -491,7 +576,7 @@ class SquatAnalyzerTest {
 
     @Test
     fun `rep is dropped when the chosen leg is lost for too long`() {
-        val analyzer = SquatAnalyzer(SquatViewMode.FRONT, config)
+        val analyzer = SquatAnalyzer(SquatViewMode.FRONT, config.copy(frontUseBothLegs = false))
         analyzer.step(frontPoseLegs(0.0, 0.0, leftVisibility = 0.9, rightVisibility = 0.8))
         analyzer.step(frontPoseLegs(shiftFor(140.0), 0.0, leftVisibility = 0.9, rightVisibility = 0.8))
         // left leg hidden for 20 frames, right leg visible
@@ -507,7 +592,7 @@ class SquatAnalyzerTest {
 
     @Test
     fun `short loss of the chosen leg does not drop the rep`() {
-        val analyzer = SquatAnalyzer(SquatViewMode.FRONT, config)
+        val analyzer = SquatAnalyzer(SquatViewMode.FRONT, config.copy(frontUseBothLegs = false))
         analyzer.step(frontPoseLegs(0.0, 0.0, leftVisibility = 0.9, rightVisibility = 0.8))
         analyzer.step(frontPoseLegs(shiftFor(140.0), 0.0, leftVisibility = 0.9, rightVisibility = 0.8))
         repeat(5) {
