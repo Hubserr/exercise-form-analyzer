@@ -22,6 +22,8 @@ class ReplayRunner {
 
     private val configs: List<Pair<String, SquatAnalyzerConfig>> = listOf(
         "base" to SquatAnalyzerConfig(),
+        "trunk_vel_100" to SquatAnalyzerConfig(backRoundingVelocityDegPerSec = 100.0),
+        "valgus_angle_10" to SquatAnalyzerConfig(valgusByMedialShift = false, kneeValgusDeviationDeg = 10.0),
         "alpha_1.0" to SquatAnalyzerConfig(smoothingAlpha = 1.0),
         "alpha_0.3" to SquatAnalyzerConfig(smoothingAlpha = 0.3),
         "alpha_0.7" to SquatAnalyzerConfig(smoothingAlpha = 0.7),
@@ -32,7 +34,14 @@ class ReplayRunner {
         ),
         "interval_0" to SquatAnalyzerConfig(minRepIntervalMs = 0L),
         "interval_500" to SquatAnalyzerConfig(minRepIntervalMs = 500L),
-        "valgus_one_leg" to SquatAnalyzerConfig(valgusBothLegs = false),
+        "valgus_one_leg" to SquatAnalyzerConfig(valgusByMedialShift = false, valgusBothLegs = false),
+        "v1_0" to SquatAnalyzerConfig(
+            backRoundingVelocityDegPerSec = 100.0,
+            valgusByMedialShift = false,
+            valgusBothLegs = false,
+            frontUseBothLegs = false,
+            frontCountByHipDrop = false
+        ),
         "front_angle_count" to SquatAnalyzerConfig(frontCountByHipDrop = false)
     )
 

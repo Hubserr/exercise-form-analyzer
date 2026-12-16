@@ -365,12 +365,16 @@ class SquatAnalyzer(
         if(config.valgusBothLegs) maxOf(maxValgusDevLeftInRep, maxValgusDevRightInRep)
         else maxKneeValgusDeviationDegInRep
 
+    private fun valgusDetected(): Boolean =
+        if(config.valgusByMedialShift) maxOf(maxMedialShiftLeftInRep, maxMedialShiftRightInRep) > config.kneeValgusMedialShiftRatio
+        else valgusDeviationForDecision() >= config.kneeValgusDeviationDeg
+
     private fun evaluateBottom(mode: SquatViewMode): Set<SquatErrorType>{
         val errors = mutableSetOf<SquatErrorType>()
         if(mode== SquatViewMode.SIDE&&minKneeAngleInRep>config.insufficientDepthKneeAngleDeg){
             errors+= SquatErrorType.INSUFFICIENT_DEPTH
         }
-        if(mode== SquatViewMode.FRONT&&valgusDeviationForDecision()>=config.kneeValgusDeviationDeg){
+        if(mode== SquatViewMode.FRONT&&valgusDetected()){
             errors+= SquatErrorType.KNEE_VALGUS
         }
 

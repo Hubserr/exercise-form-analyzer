@@ -39,11 +39,11 @@ dependencies), so it is covered by JVM unit tests.
    Repetitions closer than 1 s to the previous one are ignored.
 4. **Error rules**:
 
-   | Error                   | View  | Rule                                                                                                                                                                          |
-   |-------------------------|-------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-   | Insufficient depth      | side  | minimum knee angle in the rep > 90°                                                                                                                                           |
-   | Knee valgus             | front | the knee of either leg moves towards the body midline and its knee angle drops ≥ 10° relative to the standing reference of that leg (both legs are checked in the front view) |
-   | Uncontrolled trunk lean | side  | trunk lean velocity > 100°/s while the knee angle is below 90°                                                                                                                |
+   | Error                   | View  | Rule                                                                                                                                                                              |
+   |-------------------------|-------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+   | Insufficient depth      | side  | minimum knee angle in the rep > 90°                                                                                                                                               |
+   | Knee valgus             | front | the knee of either leg moves towards the body midline by more than 0.07 of the hip width relative to the standing reference of that leg (both legs are checked in the front view) |
+   | Uncontrolled trunk lean | side  | trunk lean velocity > 90°/s while the knee angle is below 90°                                                                                                                     |
 
 All thresholds are defined in `SquatAnalyzerConfig` (`squat/SquatModels.kt`).
 

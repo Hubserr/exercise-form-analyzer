@@ -226,7 +226,7 @@ class SquatAnalyzerTest {
     @Test
     fun `valgus below threshold is not reported`() {
 
-        val analyzer = SquatAnalyzer(SquatViewMode.FRONT, config.copy(kneeValgusDeviationDeg = 40.0))
+        val analyzer = SquatAnalyzer(SquatViewMode.FRONT, config.copy(kneeValgusMedialShiftRatio = 1.0))
         val states = analyzer.feedFront(*cavingIn)
 
         assertTrue(states.last().lastCompletedRep!!.isCorrect)
@@ -245,7 +245,7 @@ class SquatAnalyzerTest {
 
     @Test
     fun `gradual hip hinge is not reported as back rounding`() {
-        // 2 deg per 33 ms frame = about 61 deg/s, below the 100 deg/s threshold.
+        // 2 deg per 33 ms frame = about 61 deg/s, below the 90 deg/s threshold.
         val leans = doubleArrayOf(0.0, 2.0, 4.0, 6.0, 8.0, 6.0, 4.0, 2.0, 0.0)
         val analyzer = SquatAnalyzer(SquatViewMode.SIDE, config)
         val states = analyzer.feedWithLean(repKneeAngles, leans)
@@ -303,6 +303,18 @@ class SquatAnalyzerTest {
         val states = analyzer.feedWithLean(repKneeAngles, leans)
 
         assertEquals(10.0 / 33.0 * 1000.0, states.last().lastCompletedRep!!.maxTrunkLeanVelocityDegPerSec, 1e-6)
+    }
+
+    @Test
+    fun `trunk lean velocity between 90 and 100 deg per s is reported`() {
+        val leans = doubleArrayOf(0.0, 2.0, 4.0, 7.1, 7.1, 6.0, 4.0, 2.0, 0.0)
+        val current = SquatAnalyzer(SquatViewMode.SIDE, config).feedWithLean(repKneeAngles, leans).last().lastCompletedRep!!
+        val old = SquatAnalyzer(SquatViewMode.SIDE, config.copy(backRoundingVelocityDegPerSec = 100.0))
+            .feedWithLean(repKneeAngles, leans).last().lastCompletedRep!!
+
+        assertEquals(3.1 / 33.0 * 1000.0, current.maxTrunkLeanVelocityDegPerSec, 1e-6)
+        assertEquals(setOf(SquatErrorType.EXCESSIVE_BACK_ROUNDING), current.errors)
+        assertTrue(old.isCorrect)
     }
 
     @Test
@@ -482,8 +494,9 @@ class SquatAnalyzerTest {
 
     @Test
     fun `valgus on the other leg is detected only when both legs are checked`() {
-        val both = repWithLegShifts(config, bendOutwards, bendInwards)
-        val oneLeg = repWithLegShifts(config.copy(valgusBothLegs = false), bendOutwards, bendInwards)
+        val angleRule = config.copy(valgusByMedialShift = false)
+        val both = repWithLegShifts(angleRule, bendOutwards, bendInwards)
+        val oneLeg = repWithLegShifts(angleRule.copy(valgusBothLegs = false), bendOutwards, bendInwards)
 
         assertTrue(SquatErrorType.KNEE_VALGUS in both.errors)
         assertFalse(SquatErrorType.KNEE_VALGUS in oneLeg.errors)
@@ -524,6 +537,41 @@ class SquatAnalyzerTest {
         assertEquals(0.0, outwards.medialShiftRight, 1e-9)
     }
 
+    private fun frontPoseWithMedialShift(hipDrop: Double, medialShift: Double): List<PoseLandmarkPoint> {
+        val hipY = 0.5 + hipDrop
+        val kneeY = (hipY + 0.9) / 2.0
+        val inward = medialShift * 0.1
+        val points = MutableList(33) { PoseLandmarkPoint(0.5, 0.5, visibility = 0.9) }
+        points[PoseLandmarkIndex.LEFT_SHOULDER] = PoseLandmarkPoint(0.55, hipY - 0.3, visibility = 0.9)
+        points[PoseLandmarkIndex.RIGHT_SHOULDER] = PoseLandmarkPoint(0.45, hipY - 0.3, visibility = 0.9)
+        points[PoseLandmarkIndex.LEFT_HIP] = PoseLandmarkPoint(0.55, hipY, visibility = 0.9)
+        points[PoseLandmarkIndex.RIGHT_HIP] = PoseLandmarkPoint(0.45, hipY, visibility = 0.9)
+        points[PoseLandmarkIndex.LEFT_KNEE] = PoseLandmarkPoint(0.55 - inward, kneeY, visibility = 0.9)
+        points[PoseLandmarkIndex.RIGHT_KNEE] = PoseLandmarkPoint(0.45, kneeY, visibility = 0.9)
+        points[PoseLandmarkIndex.LEFT_ANKLE] = PoseLandmarkPoint(0.55, 0.9, visibility = 0.9)
+        points[PoseLandmarkIndex.RIGHT_ANKLE] = PoseLandmarkPoint(0.45, 0.9, visibility = 0.9)
+        return points
+    }
+
+    private fun repWithMedialShift(medialShift: Double): RepAnalysis {
+        val analyzer = SquatAnalyzer(SquatViewMode.FRONT, config.copy(frontCountByHipDrop = true))
+        return squatHipDrops.map { drop ->
+            analyzer.step(frontPoseWithMedialShift(drop, if (drop >= 0.12) medialShift else 0.0))
+        }.last().lastCompletedRep!!
+    }
+
+    @Test
+    fun `valgus is decided by medial knee shift relative to hip width`() {
+        val small = repWithMedialShift(0.05)
+        val large = repWithMedialShift(0.10)
+
+        assertEquals(0.05, small.medialShiftLeft, 1e-6)
+        assertEquals(0.10, large.medialShiftLeft, 1e-6)
+        assertTrue(large.valgusDevLeftDeg < 10.0)
+        assertFalse(SquatErrorType.KNEE_VALGUS in small.errors)
+        assertTrue(SquatErrorType.KNEE_VALGUS in large.errors)
+    }
+
     // ---- Minimum interval between reps ----
 
     @Test
@@ -560,7 +608,7 @@ class SquatAnalyzerTest {
         val rep = analyzer.feedWithLean(repKneeAngles, leans).last().lastCompletedRep!!
 
         assertEquals(10.0 / 33.0 * 1000.0, rep.maxTrunkLeanVelocityFullRepDegPerSec, 1e-6)
-        assertTrue(rep.maxTrunkLeanVelocityDegPerSec < 100.0)
+        assertTrue(rep.maxTrunkLeanVelocityDegPerSec < config.backRoundingVelocityDegPerSec)
         assertTrue(rep.isCorrect)
     }
     @Test
