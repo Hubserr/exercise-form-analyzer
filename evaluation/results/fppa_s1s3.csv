@@ -1,0 +1,4 @@
+threshold_deg,sensitivity,specificity
+0,87%,95%
+5,87%,95%
+10,83%,95%

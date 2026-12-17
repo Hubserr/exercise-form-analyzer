@@ -1,0 +1,4 @@
+error,TP,FP,FN,TN,sensitivity,specificity,precision,F1
+Niewystarczająca głębokość,41,11,0,77,100% (100%-100%),88% (77%-98%),79% (65%-95%),88% (79%-98%)
+Niekontrolowane pochylenie tułowia,30,2,18,38,62% (44%-86%),95% (90%-100%),94% (88%-100%),75% (60%-90%)
+Koślawienie kolan,36,3,7,40,84% (75%-90%),93% (85%-100%),92% (85%-100%),88% (81%-93%)

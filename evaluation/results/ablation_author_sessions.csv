@@ -1,0 +1,6 @@
+variant,trunk sens/spec,extra/missed reps
+base,80% / 83%,1 / 1
+alpha_1.0,83% / 57%,1 / 1
+alpha_0.7,87% / 77%,1 / 1
+alpha_0.3,60% / 93%,1 / 1
+no_hysteresis,77% / 81%,7 / 0

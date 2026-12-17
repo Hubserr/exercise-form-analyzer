@@ -1,0 +1,5 @@
+cause,reps
+slow lean (below 85 deg/s),11
+velocity just below the threshold (85-90 deg/s),3
+knee angle not below 90 deg (velocity not measured),3
+movement other than a typical squat,1

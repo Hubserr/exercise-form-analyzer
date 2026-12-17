@@ -1,0 +1,5 @@
+run,FPS mean (range),processing ms median (max),smoothing delay ms,processing latency ms
+final_gpu,27.8 (26.2-28.9),69 (115),36,105
+final_cpu,14.4 (12.5-16.7),104 (209),69,173
+v1_0_gpu,27.6 (25.9-29.1),68 (112),36,104
+v1_0_cpu,14.0 (12.2-15.3),107 (160),71,178

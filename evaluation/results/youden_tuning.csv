@@ -1,0 +1,4 @@
+error,reps,positives,best_threshold,J,sensitivity,specificity,thresholds_with_max_J
+G,180,51,82,0.99,100%,99%,82-82
+T,150,30,90,0.84,93%,91%,90-90
+K,63,33,0.07,0.97,97%,100%,0.07-0.11

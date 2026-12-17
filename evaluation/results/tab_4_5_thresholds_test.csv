@@ -1,0 +1,4 @@
+error,original_sensitivity,original_specificity,chosen_sensitivity,chosen_specificity
+Niewystarczająca głębokość,93%,95%,100%,88%
+Niekontrolowane pochylenie tułowia,50%,100%,62%,95%
+Koślawienie kolan,81%,91%,84%,93%

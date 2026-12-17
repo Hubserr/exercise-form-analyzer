@@ -1,0 +1,8 @@
+measure,v1_0 sens/spec,v1_0 F1,final sens/spec,final F1,McNemar improved/worse
+Niewystarczająca głębokość,93% / 95%,92% (85%-98%),100% / 88%,88% (79%-98%),"3/7 of 129, p = 0.344"
+Niekontrolowane pochylenie tułowia,50% / 100%,67% (48%-83%),62% / 95%,75% (60%-90%),"6/2 of 88, p = 0.289"
+Koślawienie kolan,49% / 93%,63% (28%-86%),84% / 93%,88% (81%-93%),"19/4 of 88, p = 0.003"
+counting (v1_0),94.1%,"extra 2, missed 11"
+counting (base),97.7%,"extra 2, missed 3"
+performance GPU/CPU (v1_0),27.6 / 14.0 FPS
+performance GPU/CPU (base),27.8 / 14.4 FPS

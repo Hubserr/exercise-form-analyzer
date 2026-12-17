@@ -1,0 +1,5 @@
+criterion,sensitivity,specificity,F1
+speed > 100 deg/s,50%,100%,67%
+speed > 90 deg/s,62%,95%,75%
+fixed lean > 44 deg (tuned on author sessions),85%,60%,78%
+"lean > personal norm + delta or speed > 100 (LOPO, delta 7-10 deg)",94%,98%,96%

@@ -98,6 +98,10 @@ From the command line:
 ```
 ./gradlew :app:testDebugUnitTest
 ```
+### Evaluation
+
+The data and scripts used to evaluate the application in the thesis (expert ratings,
+landmark recordings, ReplayRunner output) are in [`evaluation/`](evaluation/README.md).
 
 ### Offline replay of recorded frames
 

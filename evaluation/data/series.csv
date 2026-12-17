@@ -1,0 +1,72 @@
+series,session,set_in_session,view,intended_execution,lux,camera,data_role,frames_file,excluded
+1,S1,1,side,"correct, normal tempo",,,"tuning (G, T)",,no
+2,S1,2,side,too shallow,,,"tuning (G, T)",,no
+3,S1,3,side,"correct, slow with pause",,,"tuning (G, T)",,no
+4,S1,4,side,strong but slow trunk lean,,,"tuning (G, T)",,no
+5,S1,5,side,sudden trunk lean at the bottom,,,"tuning (G, T)",,no
+6,S1,6,front,correct knee alignment,,,"tuning (G, T)",,no
+7,S1,7,front,knees caving in,,,"tuning (G, T)",,no
+8,S1,8,front,knees pushed out,,,"tuning (G, T)",,no
+9,S1,9,side,"correct, fast tempo",,,"tuning (G, T)",,no
+10,S1,10,side,variable depth,,,"tuning (G, T)",,no
+11,S2,1,side,"correct, normal tempo",,,"tuning (G, T)",,no
+12,S2,2,side,too shallow,,,"tuning (G, T)",,no
+13,S2,3,side,"correct, slow with pause",,,"tuning (G, T)",,no
+14,S2,4,side,strong but slow trunk lean,,,"tuning (G, T)",,no
+15,S2,5,side,sudden trunk lean at the bottom,,,"tuning (G, T)",,no
+16,S2,6,front,correct knee alignment,,,"tuning (G, T)",,no
+17,S2,7,front,knees caving in,,,"tuning (G, T)",,no
+18,S2,8,front,knees pushed out,,,"tuning (G, T)",,no
+19,S2,9,side,"correct, fast tempo",,,"tuning (G, T)",,no
+20,S2,10,side,variable depth,,,"tuning (G, T)",,no
+21,S3,1,side,"correct, normal tempo",,,"tuning (G, T)",,no
+22,S3,2,side,too shallow,,,"tuning (G, T)",,no
+23,S3,3,side,"correct, slow with pause",,,"tuning (G, T)",,no
+24,S3,4,side,strong but slow trunk lean,,,"tuning (G, T)",,no
+25,S3,5,side,sudden trunk lean at the bottom,,,"tuning (G, T)",,no
+26,S3,6,front,correct knee alignment,,,"tuning (G, T)",,no
+27,S3,7,front,knees caving in,,,"tuning (G, T)",,no
+28,S3,8,front,knees pushed out,,,"tuning (G, T)",,no
+29,S3,9,side,"correct, fast tempo",,,"tuning (G, T)",,no
+30,S3,10,side,variable depth,,,"tuning (G, T)",,no
+31,A_standard,1,side,correct,280,perpendicular,tuning (K) + robustness,frames_20261210_155137.csv,no
+32,A_standard,2,side,too shallow,280,perpendicular,tuning (K) + robustness,frames_20261210_155234.csv,no
+33,A_standard,3,side,sudden trunk lean,280,perpendicular,tuning (K) + robustness,frames_20261210_155429.csv,no
+34,A_standard,4,front,correct,280,perpendicular,tuning (K) + robustness,frames_20261210_155514.csv,no
+35,A_standard,5,front,knees caving in,280,perpendicular,tuning (K) + robustness,frames_20261210_155549.csv,no
+36,A_45deg,1,side,correct,280,rotated ~45 deg,robustness,frames_20261210_160506.csv,no
+37,A_45deg,2,side,too shallow,280,rotated ~45 deg,robustness,frames_20261210_160608.csv,no
+38,A_45deg,3,side,sudden trunk lean,280,rotated ~45 deg,robustness,frames_20261210_160700.csv,no
+39,A_45deg,4,front,correct,280,rotated ~45 deg,robustness,frames_20261210_160753.csv,no
+40,A_45deg,5,front,knees caving in,280,rotated ~45 deg,robustness,frames_20261210_160849.csv,no
+41,A_dim,1,side,correct,0,perpendicular,tuning (K) + robustness,frames_20261210_161806.csv,no
+42,A_dim,2,side,too shallow,0,perpendicular,tuning (K) + robustness,frames_20261210_161845.csv,no
+43,A_dim,3,side,sudden trunk lean,0,perpendicular,tuning (K) + robustness,frames_20261210_161923.csv,no
+44,A_dim,4,front,correct,0,perpendicular,tuning (K) + robustness,frames_20261210_162007.csv,no
+45,A_dim,5,front,knees caving in,0,perpendicular,tuning (K) + robustness,frames_20261210_162055.csv,no
+46,A_backlight,1,side,correct,110,"perpendicular, light behind the participant",tuning (K) + robustness,frames_20261211_115038.csv,no
+47,A_backlight,2,side,too shallow,110,"perpendicular, light behind the participant",tuning (K) + robustness,frames_20261211_115142.csv,no
+48,A_backlight,3,side,sudden trunk lean,110,"perpendicular, light behind the participant",tuning (K) + robustness,frames_20261211_115214.csv,no
+49,A_backlight,4,front,correct,110,"perpendicular, light behind the participant",tuning (K) + robustness,frames_20261211_115257.csv,no
+50,A_backlight,5,front,knees caving in,110,"perpendicular, light behind the participant",tuning (K) + robustness,frames_20261211_115356.csv,no
+51,P1,1,side,correct,280,perpendicular,test,frames_20261210_212429.csv,no
+52,P1,2,side,too shallow,280,perpendicular,test,frames_20261210_212525.csv,no
+53,P1,3,side,sudden trunk lean,280,perpendicular,test,frames_20261210_212718.csv,no
+54,P1,4,front,correct,280,perpendicular,test,frames_20261210_212806.csv,no
+55,P1,5,front,knees caving in,280,perpendicular,test,frames_20261210_212911.csv,no
+56,P2,1,side,correct,280,perpendicular,test,frames_20261211_210901.csv,no
+57,P2,2,side,too shallow,280,perpendicular,test,frames_20261211_211025.csv,no
+58,P2,3,side,mixed / irregular,280,perpendicular,test,frames_20261211_211222.csv,yes
+59,P2,4,side,sudden trunk lean,280,perpendicular,test,frames_20261211_211401.csv,no
+60,P2,5,front,correct,280,perpendicular,test,frames_20261211_212305.csv,no
+61,P2,6,front,knees caving in,280,perpendicular,test,frames_20261211_212357.csv,no
+62,P3,1,side,correct,280,perpendicular,test,frames_20261211_213257.csv,no
+63,P3,2,side,too shallow,280,perpendicular,test,frames_20261211_213326.csv,no
+64,P3,3,side,sudden trunk lean,280,perpendicular,test,frames_20261211_213406.csv,no
+65,P3,4,front,correct,280,perpendicular,test,frames_20261211_213610.csv,no
+66,P3,5,front,knees caving in,280,perpendicular,test,frames_20261211_213642.csv,no
+67,P4,1,side,correct,280,perpendicular,test,frames_20261215_163011.csv,no
+68,P4,2,side,too shallow,280,perpendicular,test,frames_20261215_163046.csv,no
+69,P4,3,side,sudden trunk lean,280,perpendicular,test,frames_20261215_163530.csv,no
+70,P4,4,front,correct,280,perpendicular,test,frames_20261215_163705.csv,no
+71,P4,5,front,knees caving in,280,perpendicular,test,frames_20261215_163740.csv,no

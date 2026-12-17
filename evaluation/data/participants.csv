@@ -1,0 +1,6 @@
+participant,sex,height_cm,weight_kg,physical_activity,sessions
+A (author),M,180,80,no regular training,"S1-S3, A_standard, A_45deg, A_dim, A_backlight"
+P1,F,175,70,regular taekwondo training,P1
+P2,M,172,74,no regular training,P2
+P3,M,182,86,"football once a week, occasional gym",P3
+P4,M,183,83,"physical work, frequent training",P4
