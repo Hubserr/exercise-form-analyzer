@@ -52,7 +52,7 @@ data class SquatAnalyzerConfig(
     val standingKneeAngleDeg: Double=160.0,
     val descendingEntryKneeAngleDeg: Double =150.0,
     val bottomHysteresisDeg: Double = 5.0,
-    val insufficientDepthKneeAngleDeg: Double =90.0,
+    val insufficientDepthKneeAngleDeg: Double = 82.0,
     val kneeValgusDeviationDeg: Double = 10.0,
     val kneeValgusMedialShiftRatio: Double = 0.07,
     val valgusByMedialShift: Boolean = true,

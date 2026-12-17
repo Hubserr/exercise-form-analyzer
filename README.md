@@ -10,7 +10,7 @@ saved locally and can be reviewed in the training history.
 ## Features
 
 - Real-time pose estimation (MediaPipe Pose Landmarker, 33 body landmarks)
-- Repetition counting based on the knee angle
+- Repetition counting based on the knee angle (side view) or hip drop (front view)
 - Detection of three errors:
   - **insufficient depth** (side view)
   - **knees caving in** (knee valgus, front view)
@@ -37,11 +37,14 @@ dependencies), so it is covered by JVM unit tests.
    `STANDING → DESCENDING` below 150°, `DESCENDING → ASCENDING` when the angle rises 5°
    above the minimum, `ASCENDING → STANDING` at 160° or more (repetition counted).
    Repetitions closer than 1 s to the previous one are ignored.
+   In the front view the phases are detected from the hip drop relative to the standing
+   position, normalised by the leg length: descent starts at 0.15, the bottom is confirmed
+   after the hips rise by 0.05, and the repetition ends when the drop is 0.05 or less.
 4. **Error rules**:
 
    | Error                   | View  | Rule                                                                                                                                                                              |
    |-------------------------|-------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-   | Insufficient depth      | side  | minimum knee angle in the rep > 90°                                                                                                                                               |
+   | Insufficient depth      | side  | minimum knee angle in the rep > 82°                                                                                                                                               |
    | Knee valgus             | front | the knee of either leg moves towards the body midline by more than 0.07 of the hip width relative to the standing reference of that leg (both legs are checked in the front view) |
    | Uncontrolled trunk lean | side  | trunk lean velocity > 90°/s while the knee angle is below 90°                                                                                                                     |
 
@@ -115,7 +118,7 @@ $env:REPLAY_DIR="C:\path\to\frames"; .\gradlew :app:testDebugUnitTest --tests "*
 
 ## Usage tips
 
-- **Side view** – for depth and trunk lean. Place the phone at hip height, about 2–3 m away.
+- **Side view** – for depth and trunk lean. Place the phone at hip height, about 1,5 m away.
 - **Front view** – for knee valgus.
 - The whole body, including the feet, must be in the frame before the analysis starts.
 

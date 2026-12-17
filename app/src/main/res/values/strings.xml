@@ -66,7 +66,7 @@
     <string name="squat_phase_ascending">ascending</string>
     <string name="squat_last_rep_ok">Rep %1$d: correct</string>
     <string name="squat_last_rep_errors">Rep %1$d: %4$s</string>
-    <string name="squat_error_back_rounding">back rounding</string>
+    <string name="squat_error_back_rounding">uncontrolled trunk lean</string>
     <string name="squat_error_insufficient_depth">too shallow</string>
     <string name="squat_error_knee_valgus">knees caving in</string>
 
@@ -82,18 +82,18 @@
     <!-- Voice cues-->
     <string name="voice_insufficient_depth">Lower!</string>
     <string name="voice_knee_valgus">Knees out!</string>
-    <string name="voice_back_rounding">Straighten your back!</string>
+    <string name="voice_back_rounding">Keep your chest up!</string>
 
     <!-- Set -->
     <string name="finish_set">Finish set</string>
     <string name="set_summary_title">Set complete</string>
-    <string name="set_summary_message">Reps: %1$d (correct: %2$d)\nToo shallow: %3$d\nKnees caving in: %4$d\nBack rounding: %5$d\nDuration: %6$s</string>
+    <string name="set_summary_message">Reps: %1$d (correct: %2$d)\nToo shallow: %3$d\nKnees caving in: %4$d\nTrunk lean: %5$d\nDuration: %6$s</string>
 
     <!-- History -->
     <string name="history">History</string>
     <string name="history_empty">No saved sets yet</string>
     <string name="history_reps">Reps: %1$d (correct: %2$d) · %3$s · ~%4$.0f kcal</string>
-    <string name="history_errors">Too shallow: %1$d · Knees caving in: %2$d · Back rounding: %3$d</string>
+    <string name="history_errors">Too shallow: %1$d · Knees caving in: %2$d · Trunk lean: %3$d</string>
     <string name="home_start_squat">Squat</string>
     <string name="home_subtitle">Real-time squat technique analysis</string>
     <string name="home_squat_hint">Side or front view, with voice feedback</string>
@@ -133,7 +133,7 @@
     <string name="summary_knee_valgus">%1$d</string>
     <string name="summary_label_knee_valgus">Knees caving in</string>
     <string name="summary_back_rounding">%1$d</string>
-    <string name="summary_label_back_rounding">Back rounding</string>
+    <string name="summary_label_back_rounding">Trunk lean</string>
     <string name="summary_duration">%1$s</string>
     <string name="summary_label_duration">Duration</string>
     <string name="summary_calories">~%1$.0f kcal</string>
